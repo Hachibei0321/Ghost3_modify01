@@ -301,6 +301,16 @@ class GhostRenameHandler(FileSystemEventHandler):
         # 2) ファイル名生成
         new_filename = self._generate_filename(content_text, ext)
 
+        # 2-1) ファイルの作成日時を取得して日付プレフィックスを付与
+        # 例: 2026_02_22_ファイル名.pdf
+        try:
+            created_time = filepath.stat().st_ctime
+            date_prefix = time.strftime("%Y_%m_%d", time.localtime(created_time))
+            stem = Path(new_filename).stem
+            new_filename = f"{date_prefix}_{stem}{ext}"
+        except Exception as e:
+            log.warning(f"   ⚠️ 日付取得失敗、プレフィックスなしで続行: {e}")
+
         # 3) 同じフォルダ内でリネーム
         parent_dir = filepath.parent
         new_path = unique_path(parent_dir, new_filename)
